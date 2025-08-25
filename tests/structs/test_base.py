@@ -11,7 +11,7 @@ class TestBaseStructure:
         base_structure = BaseStructure(
             name="TestStructure",
             description="Test description",
-            save_metadata=True,
+            save_metadata_on=True,
             save_artifact_path="./test_artifacts",
             save_metadata_path="./test_metadata",
             save_error_path="./test_errors",
@@ -19,7 +19,7 @@ class TestBaseStructure:
 
         assert base_structure.name == "TestStructure"
         assert base_structure.description == "Test description"
-        assert base_structure.save_metadata is True
+        assert base_structure.save_metadata_on is True
         assert base_structure.save_artifact_path == "./test_artifacts"
         assert base_structure.save_metadata_path == "./test_metadata"
         assert base_structure.save_error_path == "./test_errors"
