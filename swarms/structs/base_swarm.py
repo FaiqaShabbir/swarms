@@ -184,13 +184,32 @@ class BaseSwarm(ABC):
             agent.agent_name: agent for agent in self.agents
         }
 
-    def communicate(self):
-        """Communicate with the swarm through the orchestrator, protocols, and the universal communication layer"""
-        ...
+    def communicate(self) -> None:
+        """Communicate with the swarm through the orchestrator, protocols, and the universal communication layer.
+        
+        This method should be implemented by subclasses to define how agents in the swarm
+        communicate with each other and coordinate their activities.
+        
+        Raises:
+            NotImplementedError: This is an abstract method that must be implemented by subclasses
+        """
+        raise NotImplementedError("communicate() must be implemented by subclass")
 
-    def run(self):
-        """Run the swarm"""
-        ...
+    def run(self, task: Optional[str] = None, *args, **kwargs) -> Any:
+        """Run the swarm to execute tasks.
+        
+        Args:
+            task (Optional[str]): The task for the swarm to execute. Defaults to None.
+            *args: Variable length argument list passed to individual agents
+            **kwargs: Arbitrary keyword arguments passed to individual agents
+            
+        Returns:
+            Any: The result of the swarm execution, implementation dependent
+            
+        Raises:
+            NotImplementedError: This is an abstract method that must be implemented by subclasses
+        """
+        raise NotImplementedError("run() must be implemented by subclass")
 
     def __call__(
         self,
@@ -212,12 +231,44 @@ class BaseSwarm(ABC):
             logger.error(f"Error running {self.__class__.__name__}")
             raise error
 
-    def step(self):
-        """Step the swarm"""
+    def step(self) -> None:
+        """Step the swarm through one iteration of its execution cycle.
+        
+        This method should be implemented by subclasses to define how the swarm
+        advances through its execution process in discrete steps.
+        
+        Raises:
+            NotImplementedError: This is an abstract method that must be implemented by subclasses
+        """
+        raise NotImplementedError("step() must be implemented by subclass")
 
-    def add_agent(self, agent: AgentType):
-        """Add a agent to the swarm"""
+    def add_agent(self, agent: AgentType) -> None:
+        """Add an agent to the swarm.
+        
+        Args:
+            agent (AgentType): The agent instance to add to the swarm
+            
+        Raises:
+            TypeError: If agent is not a valid AgentType
+            ValueError: If agent with same name already exists in swarm
+            
+        Example:
+            >>> swarm = MySwarm()
+            >>> agent = Agent(agent_name="worker1")
+            >>> swarm.add_agent(agent)
+        """
+        if not hasattr(agent, 'agent_name'):
+            raise TypeError("Agent must have an 'agent_name' attribute")
+            
+        # Check for duplicate agent names
+        if hasattr(self, 'agents_dict') and agent.agent_name in self.agents_dict:
+            raise ValueError(f"Agent with name '{agent.agent_name}' already exists in swarm")
+            
         self.agents.append(agent)
+        
+        # Update agents dictionary if it exists
+        if hasattr(self, 'agents_dict'):
+            self.agents_dict[agent.agent_name] = agent
 
     def add_agents(self, agents: List[AgentType]):
         """Add a list of agents to the swarm"""
@@ -232,11 +283,30 @@ class BaseSwarm(ABC):
         """Remove a agent from the swarm"""
         self.agents.remove(agent)
 
-    def get_agent_by_name(self, name: str):
-        """Get a agent by name"""
+    def get_agent_by_name(self, name: str) -> Optional[AgentType]:
+        """Get an agent by name from the swarm.
+        
+        Args:
+            name (str): The name of the agent to retrieve
+            
+        Returns:
+            Optional[AgentType]: The agent with the specified name, or None if not found
+            
+        Example:
+            >>> swarm = MySwarm()
+            >>> agent = swarm.get_agent_by_name("worker1")
+            >>> if agent:
+            ...     print(f"Found agent: {agent.agent_name}")
+        """
+        # Use agents_dict for O(1) lookup if available
+        if hasattr(self, 'agents_dict') and self.agents_dict:
+            return self.agents_dict.get(name)
+            
+        # Fallback to linear search
         for agent in self.agents:
-            if agent.name == name:
+            if hasattr(agent, 'agent_name') and agent.agent_name == name:
                 return agent
+        return None
 
     def reset_all_agents(self):
         """Resets the state of all agents."""
@@ -251,8 +321,24 @@ class BaseSwarm(ABC):
     def reset(self):
         """Reset the swarm"""
 
-    def plan(self, task: str):
-        """agents must individually plan using a workflow or pipeline"""
+    def plan(self, task: str) -> Dict[str, Any]:
+        """Agents must individually plan using a workflow or pipeline.
+        
+        Args:
+            task (str): The task that needs to be planned and executed
+            
+        Returns:
+            Dict[str, Any]: Planning results including agent assignments and execution strategy
+            
+        Raises:
+            NotImplementedError: This is an abstract method that must be implemented by subclasses
+            
+        Example:
+            >>> swarm = MySwarm()
+            >>> plan = swarm.plan("Analyze customer data")
+            >>> print(plan['strategy'])
+        """
+        raise NotImplementedError("plan() must be implemented by subclass")
 
     def self_find_agent_by_name(self, name: str):
         """
