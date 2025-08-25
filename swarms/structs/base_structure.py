@@ -115,9 +115,12 @@ class BaseStructure:
         """Save metadata to file.
 
         Args:
-            metadata (Dict[str, Any]): _description_
+            metadata (Dict[str, Any]): Metadata dictionary to save
         """
-        if self.save_metadata:
+        if self.save_metadata_on:
+            # Ensure metadata directory exists
+            os.makedirs(self.save_metadata_path, exist_ok=True)
+            
             file_path = os.path.join(
                 self.save_metadata_path, f"{self.name}_metadata.json"
             )
@@ -138,21 +141,27 @@ class BaseStructure:
         """Log error to file.
 
         Args:
-            error_message (str): _description_
+            error_message (str): Error message to log
         """
+        # Ensure error directory exists
+        os.makedirs(self.save_error_path, exist_ok=True)
+        
         file_path = os.path.join(
             self.save_error_path, f"{self.name}_errors.log"
         )
-        with open(file_path, "a") as file:
-            file.write(f"{error_message}\n")
+        with open(file_path, "a") as error_file:
+            error_file.write(f"{error_message}\n")
 
     def save_artifact(self, artifact: Any, artifact_name: str):
         """Save artifact to file.
 
         Args:
-            artifact (Any): _description_
-            artifact_name (str): _description_
+            artifact (Any): Artifact data to save
+            artifact_name (str): Name for the artifact file
         """
+        # Ensure artifact directory exists
+        os.makedirs(self.save_artifact_path, exist_ok=True)
+        
         file_path = os.path.join(
             self.save_artifact_path, f"{artifact_name}.json"
         )
@@ -173,12 +182,12 @@ class BaseStructure:
         return self.load_from_file(file_path)
 
     def _current_timestamp(self):
-        """Current timestamp.
+        """Current timestamp formatted for use in filenames.
 
         Returns:
-            _type_: _description_
+            str: Timestamp string safe for use in filenames across platforms
         """
-        return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        return datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
     def log_event(
         self,
@@ -188,16 +197,19 @@ class BaseStructure:
         """Log event to file.
 
         Args:
-            event (str): _description_
-            event_type (str, optional): _description_. Defaults to "INFO".
+            event (str): Event message to log
+            event_type (str, optional): Type of event (INFO, WARNING, ERROR). Defaults to "INFO".
         """
+        # Ensure metadata directory exists
+        os.makedirs(self.save_metadata_path, exist_ok=True)
+        
         timestamp = self._current_timestamp()
         log_message = f"[{timestamp}] [{event_type}] {event}\n"
-        file = os.path.join(
+        log_file_path = os.path.join(
             self.save_metadata_path, f"{self.name}_events.log"
         )
-        with open(file, "a") as file:
-            file.write(log_message)
+        with open(log_file_path, "a") as log_file:
+            log_file.write(log_message)
 
     async def run_async(self, *args, **kwargs):
         """Run the structure asynchronously."""
@@ -393,14 +405,20 @@ class BaseStructure:
     def backup_data(
         self, data: Any, backup_path: str = None, *args, **kwargs
     ):
-        """Backup data to file.
+        """Backup data to file with timestamp.
 
         Args:
-            data (Any): _description_
-            backup_path (str, optional): _description_. Defaults to None.
+            data (Any): Data to backup
+            backup_path (str, optional): Directory path for backup. Defaults to None.
         """
+        if backup_path is None:
+            backup_path = "./backups"
+            
+        # Ensure backup directory exists
+        os.makedirs(backup_path, exist_ok=True)
+        
         timestamp = self._current_timestamp()
-        backup_file_path = f"{backup_path}/{timestamp}.json"
+        backup_file_path = os.path.join(backup_path, f"{timestamp}.json")
         self.save_to_file(data, backup_file_path)
 
     def monitor_resources(self):

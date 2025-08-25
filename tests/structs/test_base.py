@@ -48,7 +48,7 @@ class TestBaseStructure:
 
     def test_log_error(self, tmpdir):
         tmp_dir = tmpdir.mkdir("test_dir")
-        base_structure = BaseStructure(save_error_path=tmp_dir)
+        base_structure = BaseStructure(name="TestStructure", save_error_path=tmp_dir)
 
         error_message = "Test error message"
         base_structure.log_error(error_message)
